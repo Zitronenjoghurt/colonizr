@@ -44,6 +44,10 @@ impl SettingsContent<'_> {
                     s.dirty = true;
                 }
                 ui.end_row();
+
+                ui.label("Developer Mode");
+                s.dirty |= ui.checkbox(&mut s.dev_mode, "").changed();
+                ui.end_row();
             });
     }
 }

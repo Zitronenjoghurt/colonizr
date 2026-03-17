@@ -10,6 +10,8 @@ impl Colonizr {
 
         CentralPanel::default().show(ctx, |ui| {
             let mut viewer = TabViewer {
+                game: &mut self.game,
+                performance: &mut self.performance,
                 settings: &mut self.settings,
                 toasts: &mut self.toasts,
             };
@@ -41,6 +43,16 @@ impl Colonizr {
 
             if ui.button(icons::GEAR).clicked() {
                 self.open_tab(Tab::Settings);
+            }
+
+            if self.settings.dev_mode {
+                ui.menu_button(icons::BRACKETS_CURLY, |ui| {
+                    if ui.button("Performance").clicked() {
+                        self.open_tab(Tab::Performance);
+                    }
+                })
+                .response
+                .on_hover_text("Debug Tools");
             }
         });
     }

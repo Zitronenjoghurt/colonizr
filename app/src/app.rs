@@ -1,4 +1,6 @@
 use crate::app::tabs::Tab;
+use colonizr_core::utils::performance_timer::PerformanceTimer;
+use colonizr_core::Game;
 use eframe::{Frame, Storage};
 use egui::{Context, FontDefinitions};
 use egui_dock::DockState;
@@ -14,6 +16,10 @@ pub struct Colonizr {
     dock: DockState<Tab>,
     settings: systems::settings::Settings,
     #[serde(skip, default)]
+    performance: PerformanceTimer,
+    #[serde(skip, default)]
+    game: Game,
+    #[serde(skip, default)]
     toasts: Toasts,
 }
 
@@ -22,6 +28,8 @@ impl Default for Colonizr {
         Self {
             dock: DockState::new(vec![]),
             settings: systems::settings::Settings::default(),
+            performance: Default::default(),
+            game: Default::default(),
             toasts: Toasts::default(),
         }
     }
@@ -44,9 +52,16 @@ impl Colonizr {
 
 impl eframe::App for Colonizr {
     fn update(&mut self, ctx: &Context, _frame: &mut Frame) {
+        ctx.request_repaint();
+
+        self.performance.start();
+
         self.render(ctx);
         self.settings.apply(ctx);
+        self.game.update();
         self.toasts.show(ctx);
+
+        self.performance.stop();
     }
 
     fn save(&mut self, storage: &mut dyn Storage) {

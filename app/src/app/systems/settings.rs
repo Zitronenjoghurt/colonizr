@@ -3,6 +3,7 @@ use strum_macros::EnumIter;
 
 #[derive(serde::Serialize, serde::Deserialize)]
 pub struct Settings {
+    pub dev_mode: bool,
     pub ui_scale: f32,
     pub current_tab: SettingsTab,
     #[serde(skip, default = "default_true")]
@@ -16,6 +17,7 @@ fn default_true() -> bool {
 impl Default for Settings {
     fn default() -> Self {
         Settings {
+            dev_mode: false,
             ui_scale: Settings::DEFAULT_UI_SCALE,
             current_tab: SettingsTab::default(),
             dirty: true,

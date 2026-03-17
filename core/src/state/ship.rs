@@ -1,5 +1,7 @@
+use crate::performance::Performance;
 use crate::state::environment::Environment;
 use crate::state::ship::module::ModuleContext;
+use crate::state::ship::systems::resources::ResourceReport;
 
 pub mod module;
 mod systems;
@@ -7,6 +9,7 @@ mod systems;
 pub struct ShipContext<'a> {
     pub delta: f32,
     pub environment: &'a Environment,
+    pub performance: &'a mut Performance,
 }
 
 impl<'a> ShipContext<'a> {
@@ -21,15 +24,22 @@ impl<'a> ShipContext<'a> {
 #[derive(Default, Debug)]
 pub struct Ship {
     pub modules: Vec<Box<dyn module::ShipModule>>,
+    pub resource_report: ResourceReport,
 }
 
 impl Ship {
-    pub fn tick(&mut self, ctx: &ShipContext) {
+    pub fn tick(&mut self, ctx: &mut ShipContext) {
+        ctx.performance.ship.start();
+
         for module in &mut self.modules {
             module.tick(&ctx.module_context())
         }
-        let report = self.manage_resources(ctx);
-        println!("{:#?}", report);
+
+        ctx.performance.ship_resources.start();
+        self.manage_resources(ctx);
+        ctx.performance.ship_resources.stop();
+
+        ctx.performance.ship.stop();
     }
 
     pub fn consumers(&self) -> impl Iterator<Item = &dyn module::ConsumerModule> {

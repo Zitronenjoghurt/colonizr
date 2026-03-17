@@ -8,6 +8,12 @@ pub struct ResourceReport {
     pub grids: HashMap<Resource, GridStats>,
 }
 
+impl ResourceReport {
+    pub fn clear(&mut self) {
+        self.grids.clear();
+    }
+}
+
 #[derive(Debug, Default)]
 pub struct GridStats {
     pub total_demand: f32,
@@ -34,16 +40,14 @@ struct ThroughPut {
 }
 
 impl Ship {
-    pub fn manage_resources(&mut self, ctx: &ShipContext) -> ResourceReport {
-        let mut report = ResourceReport::default();
-
+    pub fn manage_resources(&mut self, ctx: &ShipContext) {
+        self.resource_report.clear();
         for resource in Resource::iter() {
             let stats = self.manage_resource(ctx, resource);
             if stats.total_demand > 0.0 || stats.total_available > 0.0 {
-                report.grids.insert(resource, stats);
+                self.resource_report.grids.insert(resource, stats);
             }
         }
-        report
     }
 
     fn manage_resource(&mut self, ctx: &ShipContext, resource: Resource) -> GridStats {
