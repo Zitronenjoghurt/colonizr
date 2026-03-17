@@ -4,3 +4,7 @@ members = ["app", "core"]
 
 [workspace.dependencies]
 colonizr-core = { path = "core" }
+serde = { version = "1.0.228", features = ["derive"] }
+strum = "0.28.0"
+strum_macros = "0.28.0"
+web-time = "1.1.0"

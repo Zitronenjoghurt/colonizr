@@ -1,4 +1,4 @@
-use crate::state::ship::module::{ModuleContext, ProducerModule, ShipModule};
+use crate::state::ship::module::{ModuleContext, ModuleKind, ProducerModule, ShipModule};
 use crate::types::resource::Resource;
 
 #[derive(Debug)]
@@ -25,6 +25,10 @@ impl ShipModule for SolarPanel {
         &self.name
     }
 
+    fn kind(&self) -> ModuleKind {
+        ModuleKind::SolarPanel
+    }
+
     fn max_health(&self) -> f32 {
         self.max_health
     }
@@ -38,6 +42,14 @@ impl ShipModule for SolarPanel {
     }
 
     fn as_producer_mut(&mut self) -> Option<&mut dyn ProducerModule> {
+        Some(self)
+    }
+
+    fn as_solar_panel(&self) -> Option<&SolarPanel> {
+        Some(self)
+    }
+
+    fn as_solar_panel_mut(&mut self) -> Option<&mut SolarPanel> {
         Some(self)
     }
 }

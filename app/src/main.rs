@@ -1,72 +1,63 @@
-use colonizr_core::state::environment::Environment;
-use colonizr_core::state::ship::module::battery::Battery;
-use colonizr_core::state::ship::module::solar_panel::SolarPanel;
-use colonizr_core::state::ship::module::ShipModule;
-use colonizr_core::state::ship::{Ship, ShipContext};
-
+#[cfg(not(target_arch = "wasm32"))]
 fn main() {
-    let environment = Environment { sun_intensity: 1.0 };
-
-    let battery1 = Battery {
-        name: "".to_string(),
-        max_health: 100.0,
-        current_health: 100.0,
-        max_capacity: 1000.0,
-        current_capacity: 0.0,
-        efficiency: 1.0,
-        recharge_rate: 0.01,
-        discharge_rate: 0.05,
+    let native_options = eframe::NativeOptions {
+        renderer: eframe::Renderer::Wgpu,
+        viewport: egui::ViewportBuilder::default()
+            .with_maximized(true)
+            .with_drag_and_drop(true)
+            .with_title("ColonizR")
+            .with_app_id("io.github.zitronenjoghurt.colonizr"),
+        persist_window: true,
+        ..Default::default()
     };
 
-    let battery2 = Battery {
-        name: "".to_string(),
-        max_health: 100.0,
-        current_health: 100.0,
-        max_capacity: 10000.0,
-        current_capacity: 0.0,
-        efficiency: 1.0,
-        recharge_rate: 0.01,
-        discharge_rate: 0.05,
-    };
+    eframe::run_native(
+        "ColonizR",
+        native_options,
+        Box::new(|cc| Ok(Box::new(colonizr_app::Colonizr::new(cc)))),
+    )
+    .expect("Failed to run egui application.");
+}
 
-    let solar_panel1 = SolarPanel {
-        name: "".to_string(),
-        max_health: 100.0,
-        current_health: 100.0,
-        efficiency: 1.0,
-        power_production: 200.0,
-    };
+#[cfg(target_arch = "wasm32")]
+fn main() {
+    use eframe::wasm_bindgen::JsCast as _;
+    let web_options = eframe::WebOptions::default();
 
-    let solar_panel2 = SolarPanel {
-        name: "".to_string(),
-        max_health: 100.0,
-        current_health: 100.0,
-        efficiency: 1.0,
-        power_production: 200.0,
-    };
+    eframe::WebLogger::init(log::LevelFilter::Debug).ok();
 
-    let modules: Vec<Box<dyn ShipModule>> = vec![
-        Box::new(battery1),
-        Box::new(battery2),
-        Box::new(solar_panel1),
-        Box::new(solar_panel2),
-    ];
-    let mut ship = Ship { modules };
+    wasm_bindgen_futures::spawn_local(async {
+        let document = web_sys::window()
+            .expect("No window")
+            .document()
+            .expect("No document");
 
-    let mut last_update = web_time::Instant::now();
-    loop {
-        let now = web_time::Instant::now();
-        let delta = now.duration_since(last_update);
-        last_update = now;
+        let canvas = document
+            .get_element_by_id("app_canvas")
+            .expect("Failed to find app_canvas")
+            .dyn_into::<web_sys::HtmlCanvasElement>()
+            .expect("app_canvas was not a HtmlCanvasElement");
 
-        let ctx = ShipContext {
-            delta: delta.as_secs_f32(),
-            environment: &environment,
-        };
-        ship.tick(&ctx);
+        let start_result = eframe::WebRunner::new()
+            .start(
+                canvas,
+                web_options,
+                Box::new(|cc| Ok(Box::new(colonizr_app::Colonizr::new(cc)))),
+            )
+            .await;
 
-        println!("{:#?}", ship);
-
-        std::thread::sleep(std::time::Duration::from_millis(100));
-    }
+        if let Some(loading_text) = document.get_element_by_id("loading_text") {
+            match start_result {
+                Ok(_) => {
+                    loading_text.remove();
+                }
+                Err(e) => {
+                    loading_text.set_inner_html(
+                        "<p> The app has crashed. See the developer console for details. </p>",
+                    );
+                    panic!("Failed to start eframe: {e:?}");
+                }
+            }
+        }
+    });
 }

@@ -1,6 +1,7 @@
 use crate::state::environment::Environment;
 use crate::types::resource::Resource;
 use std::fmt::Debug;
+use strum_macros::EnumIter;
 
 pub mod battery;
 pub mod solar_panel;
@@ -10,8 +11,15 @@ pub struct ModuleContext<'a> {
     pub environment: &'a Environment,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, EnumIter)]
+pub enum ModuleKind {
+    Battery,
+    SolarPanel,
+}
+
 pub trait ShipModule: Debug {
     fn name(&self) -> &str;
+    fn kind(&self) -> ModuleKind;
     fn max_health(&self) -> f32;
     fn current_health(&self) -> f32;
 
@@ -34,6 +42,22 @@ pub trait ShipModule: Debug {
     }
 
     fn as_producer_mut(&mut self) -> Option<&mut dyn ProducerModule> {
+        None
+    }
+
+    fn as_battery(&self) -> Option<&battery::Battery> {
+        None
+    }
+
+    fn as_battery_mut(&mut self) -> Option<&mut battery::Battery> {
+        None
+    }
+
+    fn as_solar_panel(&self) -> Option<&solar_panel::SolarPanel> {
+        None
+    }
+
+    fn as_solar_panel_mut(&mut self) -> Option<&mut solar_panel::SolarPanel> {
         None
     }
 }

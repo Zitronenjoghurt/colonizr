@@ -3,6 +3,40 @@ name = "colonizr-app"
 version = "0.1.0"
 edition = "2024"
 
+[package.metadata.docs.rs]
+all-features = true
+targets = ["aarch64-apple-darwin", "wasm32-unknown-unknown"]
+
 [dependencies]
 colonizr-core = { workspace = true }
-web-time = "1.1.0"
+eframe = { version = "0.33.0", default-features = false, features = ["persistence"] }
+egui = "0.33.3"
+egui_dock = { version = "0.18.0", features = ["serde"] }
+egui-notify = "0.21.0"
+egui-phosphor = { version = "0.11.0", features = ["regular"] }
+egui_plot = "0.34.1"
+serde = { workspace = true }
+strum = { workspace = true }
+strum_macros = { workspace = true }
+web-time = { workspace = true }
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+eframe = { version = "0.33.0", default-features = false, features = ["persistence", "wayland", "wgpu", "x11"] }
+wgpu = { version = "27.0.1", features = ["metal", "vulkan", "dx12"] }
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+eframe = { version = "0.33.0", default-features = false, features = ["glow", "persistence"] }
+log = "0.4.29"
+wasm-bindgen-futures = "0.4.50"
+web-sys = "0.3.70"
+
+[build-dependencies]
+winresource = "0.1.31"
+
+[package.metadata.bundle]
+name = "ColonizR"
+identifier = "io.github.zitronenjoghurt.colonizr"
+short_description = "A cycle-accurate Game Boy and Game Boy Color emulator."
+icon = []
+
+[package.metadata.winresource]

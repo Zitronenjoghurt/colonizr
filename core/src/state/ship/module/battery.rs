@@ -1,4 +1,6 @@
-use crate::state::ship::module::{ConsumerModule, ModuleContext, ProducerModule, ShipModule};
+use crate::state::ship::module::{
+    ConsumerModule, ModuleContext, ModuleKind, ProducerModule, ShipModule,
+};
 use crate::types::resource::Resource;
 
 #[derive(Debug)]
@@ -24,6 +26,10 @@ impl ShipModule for Battery {
         &self.name
     }
 
+    fn kind(&self) -> ModuleKind {
+        ModuleKind::Battery
+    }
+
     fn max_health(&self) -> f32 {
         self.max_health
     }
@@ -45,6 +51,14 @@ impl ShipModule for Battery {
     }
 
     fn as_producer_mut(&mut self) -> Option<&mut dyn ProducerModule> {
+        Some(self)
+    }
+
+    fn as_battery(&self) -> Option<&Battery> {
+        Some(self)
+    }
+
+    fn as_battery_mut(&mut self) -> Option<&mut Battery> {
         Some(self)
     }
 }
