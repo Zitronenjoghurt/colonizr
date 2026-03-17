@@ -20,14 +20,22 @@ pub enum ModuleKind {
 pub trait ShipModule: Debug {
     fn name(&self) -> &str;
     fn kind(&self) -> ModuleKind;
-    fn max_health(&self) -> f32;
-    fn current_health(&self) -> f32;
 
     fn tick(&mut self, _ctx: &ModuleContext) {}
+
+    fn max_health(&self) -> f32;
+
+    fn current_health(&self) -> f32;
 
     fn health(&self) -> f32 {
         self.current_health() / self.max_health()
     }
+
+    fn throttle(&self) -> f32;
+
+    fn throttle_mut(&mut self) -> &mut f32;
+
+    fn load(&self) -> f32;
 
     fn as_consumer(&self) -> Option<&dyn ConsumerModule> {
         None

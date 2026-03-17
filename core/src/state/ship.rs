@@ -23,8 +23,8 @@ impl<'a> ShipContext<'a> {
 
 #[derive(Default, Debug)]
 pub struct Ship {
-    pub modules: Vec<Box<dyn module::ShipModule>>,
-    pub resource_report: ResourceReport,
+    modules: Vec<Box<dyn module::ShipModule>>,
+    resource_report: ResourceReport,
 }
 
 impl Ship {
@@ -40,6 +40,10 @@ impl Ship {
         ctx.performance.ship_resources.stop();
 
         ctx.performance.ship.stop();
+    }
+
+    pub fn modules(&self) -> &[Box<dyn module::ShipModule>] {
+        &self.modules
     }
 
     pub fn consumers(&self) -> impl Iterator<Item = &dyn module::ConsumerModule> {
