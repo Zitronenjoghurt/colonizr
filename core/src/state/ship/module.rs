@@ -1,6 +1,6 @@
 use crate::state::environment::Environment;
 use crate::types::resource::Resource;
-use std::fmt::Debug;
+use std::fmt::{Debug, Display};
 use strum_macros::EnumIter;
 
 pub mod battery;
@@ -11,10 +11,22 @@ pub struct ModuleContext<'a> {
     pub environment: &'a Environment,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, EnumIter)]
+#[derive(
+    Debug, Default, Clone, Copy, PartialEq, Eq, Hash, EnumIter, serde::Serialize, serde::Deserialize,
+)]
 pub enum ModuleKind {
+    #[default]
     Battery,
     SolarPanel,
+}
+
+impl Display for ModuleKind {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            ModuleKind::Battery => write!(f, "Battery"),
+            ModuleKind::SolarPanel => write!(f, "Solar Panel"),
+        }
+    }
 }
 
 pub trait ShipModule: Debug {

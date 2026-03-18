@@ -1,15 +1,15 @@
-use crate::app::tabs::TabViewer;
 use crate::app::widgets::settings_bar::SettingsBar;
 use crate::app::widgets::settings_content::SettingsContent;
+use crate::app::windows::WindowViewer;
 use egui::Widget;
 
-pub fn show(viewer: &mut TabViewer, ui: &mut egui::Ui) {
+pub fn show(viewer: &mut WindowViewer, ui: &mut egui::Ui) {
     egui::Frame::new()
         .inner_margin(egui::Margin::symmetric(12, 8))
         .show(ui, |ui| {
             let width = ui.available_width();
             let height = ui.available_height();
-            let tabs_width = width * 0.2;
+            let tabs_width = width * 0.3;
 
             ui.horizontal(|ui| {
                 ui.vertical(|ui| {

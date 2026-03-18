@@ -1,4 +1,8 @@
-mod module_detail;
+pub mod generic_select;
+pub mod module_detail;
+pub mod module_editor;
+pub mod module_list;
+pub mod module_selector;
 pub mod performance;
 pub mod reset_slider;
 pub mod settings_bar;

@@ -10,11 +10,13 @@ mod rendering;
 mod systems;
 mod tabs;
 mod widgets;
+mod windows;
 
 #[derive(serde::Serialize, serde::Deserialize)]
 pub struct Colonizr {
     dock: DockState<Tab>,
     settings: systems::settings::Settings,
+    windows: windows::WindowState,
     #[serde(skip, default)]
     performance: PerformanceTimer,
     #[serde(skip, default)]
@@ -28,6 +30,7 @@ impl Default for Colonizr {
         Self {
             dock: DockState::new(vec![]),
             settings: systems::settings::Settings::default(),
+            windows: Default::default(),
             performance: Default::default(),
             game: Default::default(),
             toasts: Toasts::default(),

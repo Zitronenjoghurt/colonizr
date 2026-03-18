@@ -46,6 +46,10 @@ impl Ship {
         &self.modules
     }
 
+    pub fn modules_mut(&mut self) -> &mut [Box<dyn module::ShipModule>] {
+        &mut self.modules
+    }
+
     pub fn consumers(&self) -> impl Iterator<Item = &dyn module::ConsumerModule> {
         self.modules.iter().filter_map(|m| m.as_consumer())
     }

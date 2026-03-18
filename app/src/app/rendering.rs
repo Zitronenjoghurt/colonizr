@@ -1,4 +1,5 @@
 use crate::app::tabs::{Tab, TabViewer};
+use crate::app::windows::{WindowId, WindowViewer};
 use crate::{icons, Colonizr};
 use egui::{CentralPanel, TopBottomPanel};
 
@@ -22,6 +23,14 @@ impl Colonizr {
                 .show_leaf_close_all_buttons(false)
                 .show_inside(ui, &mut viewer);
         });
+
+        let mut viewer = WindowViewer {
+            game: &mut self.game,
+            performance: &mut self.performance,
+            settings: &mut self.settings,
+            state: &mut self.windows,
+        };
+        WindowViewer::show(&mut viewer, ctx);
     }
 
     fn open_tab(&mut self, tab: Tab) {
@@ -42,17 +51,26 @@ impl Colonizr {
             ui.separator();
 
             if ui.button(icons::GEAR).clicked() {
-                self.open_tab(Tab::Settings);
+                self.windows.toggle(WindowId::Settings);
             }
 
             if self.settings.dev_mode {
                 ui.menu_button(icons::BRACKETS_CURLY, |ui| {
+                    if ui.button("Module Editor").clicked() {
+                        self.windows.toggle(WindowId::ModuleEditor);
+                    }
                     if ui.button("Performance").clicked() {
-                        self.open_tab(Tab::Performance);
+                        self.windows.toggle(WindowId::Performance);
                     }
                 })
                 .response
                 .on_hover_text("Debug Tools");
+            }
+
+            ui.separator();
+
+            if ui.button(icons::INFO).clicked() {
+                self.open_tab(Tab::Modules);
             }
         });
     }

@@ -3,8 +3,7 @@ use colonizr_core::utils::performance_timer::PerformanceTimer;
 use egui::{Ui, WidgetText};
 use strum_macros::EnumIter;
 
-mod performance;
-mod settings;
+mod modules;
 
 pub struct TabViewer<'a> {
     pub game: &'a mut colonizr_core::Game,
@@ -22,23 +21,20 @@ impl<'a> egui_dock::TabViewer for TabViewer<'a> {
 
     fn ui(&mut self, ui: &mut Ui, tab: &mut Self::Tab) {
         match tab {
-            Tab::Performance => performance::show(self, ui),
-            Tab::Settings => settings::show(self, ui),
+            Tab::Modules => modules::show(self, ui),
         }
     }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize, EnumIter)]
 pub enum Tab {
-    Performance,
-    Settings,
+    Modules,
 }
 
 impl Tab {
     pub fn title(&self) -> &'static str {
         match self {
-            Tab::Performance => "Performance",
-            Tab::Settings => "Settings",
+            Tab::Modules => "Modules",
         }
     }
 }

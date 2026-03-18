@@ -6,7 +6,7 @@ pub mod utils;
 pub struct Game {
     last_tick: web_time::Instant,
     performance: performance::Performance,
-    state: state::GameState,
+    pub state: state::GameState,
 }
 
 impl Default for Game {
