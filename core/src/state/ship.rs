@@ -6,7 +6,7 @@ use module::kind::ModuleKind;
 use module::roles::{consumer, producer};
 
 pub mod module;
-mod systems;
+pub mod systems;
 
 pub struct ShipContext<'a> {
     pub delta: f32,
@@ -25,8 +25,8 @@ impl<'a> ShipContext<'a> {
 
 #[derive(Default, Debug)]
 pub struct Ship {
-    modules: Vec<Box<dyn module::ShipModule>>,
-    resource_report: ResourceReport,
+    pub modules: Vec<Box<dyn module::ShipModule>>,
+    pub resource_report: ResourceReport,
 }
 
 impl Ship {
@@ -43,14 +43,6 @@ impl Ship {
         ctx.performance.ship_resources.stop();
 
         ctx.performance.ship.stop();
-    }
-
-    pub fn modules(&self) -> &[Box<dyn module::ShipModule>] {
-        &self.modules
-    }
-
-    pub fn modules_mut(&mut self) -> &mut [Box<dyn module::ShipModule>] {
-        &mut self.modules
     }
 
     pub fn consumers(&self) -> impl Iterator<Item = &dyn consumer::ConsumerModule> {

@@ -10,8 +10,6 @@ pub struct SolarPanel {
     base: ModuleBase,
     efficiency: f32,
     power_production: f32,
-    /// How much of the power production potential is currently being used.
-    production_load: f32,
 }
 
 impl Default for SolarPanel {
@@ -20,7 +18,6 @@ impl Default for SolarPanel {
             base: ModuleBase::new_default("New Solar Panel"),
             efficiency: 1.0,
             power_production: 100.0,
-            production_load: 0.0,
         }
     }
 }
@@ -33,10 +30,6 @@ impl SolarPanel {
             * self.health()
             * delta
             * self.base.throttle
-    }
-
-    pub fn production_load(&self) -> f32 {
-        self.production_load
     }
 
     pub fn efficiency(&self) -> f32 {
@@ -69,10 +62,6 @@ impl ShipModule for SolarPanel {
         ModuleKind::SolarPanel
     }
 
-    fn load(&self) -> f32 {
-        self.production_load
-    }
-
     fn as_any(&self) -> &dyn Any {
         self
     }
@@ -103,9 +92,5 @@ impl ProducerModule for SolarPanel {
         }
     }
 
-    fn take(&mut self, ctx: &ModuleContext, resource: Resource, amount: f32) {
-        if resource == Resource::Energy {
-            self.production_load = amount / self.available_power(ctx, ctx.delta);
-        }
-    }
+    fn take(&mut self, _ctx: &ModuleContext, _resource: Resource, _amount: f32) {}
 }

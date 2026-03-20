@@ -2,15 +2,27 @@ use colonizr_core::state::ship::module::kind::battery::Battery;
 use colonizr_core::state::ship::module::kind::solar_panel::SolarPanel;
 use colonizr_core::state::ship::module::kind::ModuleKind;
 use colonizr_core::state::ship::module::ShipModule;
+use colonizr_core::state::ship::systems::resources::ResourceReport;
+use colonizr_core::types::resource::Resource;
 use egui::{Grid, ProgressBar, Response, Slider, Ui, Widget};
 
 pub struct ModuleDetail<'a> {
     module: &'a mut dyn ShipModule,
+    module_index: usize,
+    resource_report: &'a ResourceReport,
 }
 
 impl<'a> ModuleDetail<'a> {
-    pub fn new(module: &'a mut dyn ShipModule) -> Self {
-        Self { module }
+    pub fn new(
+        module: &'a mut dyn ShipModule,
+        module_index: usize,
+        resource_report: &'a ResourceReport,
+    ) -> Self {
+        Self {
+            module,
+            module_index,
+            resource_report,
+        }
     }
 
     fn show_battery(ui: &mut Ui, module: &mut Battery) {
@@ -22,20 +34,6 @@ impl<'a> ModuleDetail<'a> {
                 module.current_capacity(),
                 module.max_capacity()
             )),
-        );
-        ui.end_row();
-
-        ui.label("Recharge Load");
-        ui.add(
-            ProgressBar::new(module.recharge_load())
-                .text(format!("{:.2}%", module.recharge_load() * 100.0,)),
-        );
-        ui.end_row();
-
-        ui.label("Discharge Load");
-        ui.add(
-            ProgressBar::new(module.discharge_load())
-                .text(format!("{:.2}%", module.discharge_load() * 100.0)),
         );
         ui.end_row();
 
@@ -53,13 +51,6 @@ impl<'a> ModuleDetail<'a> {
     }
 
     fn show_solar_panel(ui: &mut Ui, module: &mut SolarPanel) {
-        ui.label("Power Production");
-        ui.add(
-            ProgressBar::new(module.production_load())
-                .text(format!("{:.2}%", module.production_load() * 100.0)),
-        );
-        ui.end_row();
-
         ui.label("Efficiency");
         ui.label(format!("{:.2}%", module.efficiency() * 100.0));
         ui.end_row();
@@ -91,6 +82,57 @@ impl Widget for ModuleDetail<'_> {
                     ui.label("Throttle");
                     ui.add(Slider::new(self.module.throttle_mut(), 0.0..=1.0).show_value(true));
                     ui.end_row();
+
+                    if let Some(stat) = self
+                        .resource_report
+                        .module_stat(Resource::Energy, self.module_index)
+                    {
+                        if stat.available > 0.0 {
+                            ui.label("Producing");
+                            ui.add(
+                                ProgressBar::new(stat.produced / stat.available).text(format!(
+                                    "{:.1} / {:.1} MW",
+                                    stat.produced, stat.available
+                                )),
+                            );
+                            ui.end_row();
+                        }
+
+                        if stat.requested > 0.0 {
+                            ui.label("Consuming");
+                            ui.add(
+                                ProgressBar::new(stat.consumed / stat.requested).text(format!(
+                                    "{:.1} / {:.1} MW",
+                                    stat.consumed, stat.requested
+                                )),
+                            );
+                            ui.end_row();
+                        }
+
+                        if stat.storage_requested > 0.0 {
+                            ui.label("Charging");
+                            ui.add(
+                                ProgressBar::new(stat.storage_charged / stat.storage_requested)
+                                    .text(format!(
+                                        "{:.1} / {:.1} MW",
+                                        stat.storage_charged, stat.storage_requested
+                                    )),
+                            );
+                            ui.end_row();
+                        }
+
+                        if stat.storage_available > 0.0 {
+                            ui.label("Discharging");
+                            ui.add(
+                                ProgressBar::new(stat.storage_discharged / stat.storage_available)
+                                    .text(format!(
+                                        "{:.1} / {:.1} MW",
+                                        stat.storage_discharged, stat.storage_available
+                                    )),
+                            );
+                            ui.end_row();
+                        }
+                    }
 
                     match self.module.kind() {
                         ModuleKind::Battery => {

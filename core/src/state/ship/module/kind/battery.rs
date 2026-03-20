@@ -1,7 +1,6 @@
 use crate::state::ship::module::base::ModuleBase;
 use crate::state::ship::module::kind::ModuleKind;
-use crate::state::ship::module::roles::consumer::ConsumerModule;
-use crate::state::ship::module::roles::producer::ProducerModule;
+use crate::state::ship::module::roles::storage::StorageModule;
 use crate::state::ship::module::{ModuleContext, ShipModule};
 use crate::types::resource::Resource;
 use std::any::Any;
@@ -14,10 +13,6 @@ pub struct Battery {
     efficiency: f32,
     recharge_rate: f32,
     discharge_rate: f32,
-    /// How much of the recharge potential is currently being used.
-    recharge_load: f32,
-    /// How much of the discharge potential is currently being used.
-    discharge_load: f32,
 }
 
 impl Default for Battery {
@@ -29,8 +24,6 @@ impl Default for Battery {
             efficiency: 1.0,
             recharge_rate: 0.05,
             discharge_rate: 0.05,
-            recharge_load: 0.0,
-            discharge_load: 0.0,
         }
     }
 }
@@ -76,20 +69,12 @@ impl Battery {
         &mut self.recharge_rate
     }
 
-    pub fn recharge_load(&self) -> f32 {
-        self.recharge_load
-    }
-
     pub fn discharge_rate(&self) -> f32 {
         self.discharge_rate
     }
 
     pub fn discharge_rate_mut(&mut self) -> &mut f32 {
         &mut self.discharge_rate
-    }
-
-    pub fn discharge_load(&self) -> f32 {
-        self.discharge_load
     }
 }
 
@@ -106,10 +91,7 @@ impl ShipModule for Battery {
         ModuleKind::Battery
     }
 
-    fn tick(&mut self, _ctx: &ModuleContext) {
-        self.recharge_load = 0.0;
-        self.discharge_load = 0.0;
-    }
+    fn tick(&mut self, _ctx: &ModuleContext) {}
 
     fn check_specific(&mut self) {
         if self.current_capacity > self.max_capacity() {
@@ -121,10 +103,6 @@ impl ShipModule for Battery {
         }
     }
 
-    fn load(&self) -> f32 {
-        (self.discharge_load + self.recharge_load) / 2.0
-    }
-
     fn as_any(&self) -> &dyn Any {
         self
     }
@@ -133,71 +111,48 @@ impl ShipModule for Battery {
         self
     }
 
-    fn as_consumer(&self) -> Option<&dyn ConsumerModule> {
+    fn as_storage(&self) -> Option<&dyn StorageModule> {
         Some(self)
     }
 
-    fn as_producer(&self) -> Option<&dyn ProducerModule> {
-        Some(self)
-    }
-
-    fn as_consumer_mut(&mut self) -> Option<&mut dyn ConsumerModule> {
-        Some(self)
-    }
-
-    fn as_producer_mut(&mut self) -> Option<&mut dyn ProducerModule> {
+    fn as_storage_mut(&mut self) -> Option<&mut dyn StorageModule> {
         Some(self)
     }
 }
 
-impl ConsumerModule for Battery {
-    fn consumption_priority(&self, _ctx: &ModuleContext) -> i32 {
-        -100
-    }
-
-    fn requested(&self, ctx: &ModuleContext, resource: Resource) -> f32 {
-        if resource == Resource::Energy {
-            let max_recharge = self.max_recharge(ctx.delta);
-            if max_recharge > self.max_capacity() - self.current_capacity {
-                self.max_capacity() - self.current_capacity
-            } else {
-                max_recharge
-            }
-        } else {
-            0.0
-        }
-    }
-
-    fn receive(&mut self, ctx: &ModuleContext, resource: Resource, amount: f32) {
-        if resource == Resource::Energy {
-            self.current_capacity += amount * self.efficiency;
-            self.recharge_load = amount / self.max_recharge(ctx.delta);
-        }
-    }
-}
-
-impl ProducerModule for Battery {
-    fn production_priority(&self, _ctx: &ModuleContext) -> i32 {
+impl StorageModule for Battery {
+    fn storage_priority(&self, _ctx: &ModuleContext) -> i32 {
         0
     }
 
-    fn available(&self, ctx: &ModuleContext, resource: Resource) -> f32 {
+    fn requested(&self, ctx: &ModuleContext, resource: Resource) -> f32 {
+        if resource != Resource::Energy {
+            return 0.0;
+        }
+
+        let room = self.max_capacity() - self.current_capacity;
+        let max_recharge = self.max_recharge(ctx.delta);
+        room.min(max_recharge)
+    }
+
+    fn receive(&mut self, _ctx: &ModuleContext, resource: Resource, amount: f32) {
         if resource == Resource::Energy {
-            let max_discharge = self.max_discharge(ctx.delta);
-            if self.current_capacity < max_discharge {
-                self.current_capacity
-            } else {
-                max_discharge
-            }
-        } else {
-            0.0
+            self.current_capacity += amount * self.efficiency();
         }
     }
 
-    fn take(&mut self, ctx: &ModuleContext, resource: Resource, amount: f32) {
+    fn available(&self, ctx: &ModuleContext, resource: Resource) -> f32 {
+        if resource != Resource::Energy {
+            return 0.0;
+        }
+
+        let max_discharge = self.max_discharge(ctx.delta);
+        self.current_capacity.min(max_discharge)
+    }
+
+    fn take(&mut self, _ctx: &ModuleContext, resource: Resource, amount: f32) {
         if resource == Resource::Energy {
             self.current_capacity -= amount;
-            self.discharge_load = amount / self.max_discharge(ctx.delta);
         }
     }
 }

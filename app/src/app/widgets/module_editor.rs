@@ -28,7 +28,7 @@ impl<'a> ModuleEditor<'a> {
 
     pub fn selected_mut(&mut self) -> Option<&mut Box<dyn ShipModule>> {
         self.selected_index
-            .and_then(|i| self.ship.modules_mut().get_mut(i))
+            .and_then(|i| self.ship.modules.get_mut(i))
     }
 
     pub fn show_new(&mut self, ui: &mut Ui) {
@@ -42,7 +42,7 @@ impl<'a> ModuleEditor<'a> {
 
         if ui.button("Spawn").clicked() {
             self.ship.spawn_module_by_kind(*self.selected_module_kind);
-            self.selected_index.replace(self.ship.modules().len() - 1);
+            self.selected_index.replace(self.ship.modules.len() - 1);
         }
     }
 
@@ -127,7 +127,7 @@ impl Widget for ModuleEditor<'_> {
         ui.vertical(|ui| {
             ui.horizontal(|ui| {
                 ui.heading("Module Editor");
-                ModuleSelector::new(self.ship.modules(), self.selected_index).ui(ui);
+                ModuleSelector::new(&self.ship.modules, self.selected_index).ui(ui);
             });
 
             ui.separator();

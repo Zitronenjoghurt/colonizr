@@ -1,7 +1,5 @@
 use crate::state::environment::Environment;
 use kind::ModuleKind;
-use roles::consumer::ConsumerModule;
-use roles::producer::ProducerModule;
 use std::fmt::Debug;
 
 mod base;
@@ -69,23 +67,30 @@ pub trait ShipModule: Debug {
         &mut self.base_mut().throttle
     }
 
-    fn load(&self) -> f32;
     fn as_any(&self) -> &dyn std::any::Any;
     fn as_any_mut(&mut self) -> &mut dyn std::any::Any;
 
-    fn as_consumer(&self) -> Option<&dyn ConsumerModule> {
+    fn as_consumer(&self) -> Option<&dyn roles::consumer::ConsumerModule> {
         None
     }
 
-    fn as_producer(&self) -> Option<&dyn ProducerModule> {
+    fn as_consumer_mut(&mut self) -> Option<&mut dyn roles::consumer::ConsumerModule> {
         None
     }
 
-    fn as_consumer_mut(&mut self) -> Option<&mut dyn ConsumerModule> {
+    fn as_producer(&self) -> Option<&dyn roles::producer::ProducerModule> {
         None
     }
 
-    fn as_producer_mut(&mut self) -> Option<&mut dyn ProducerModule> {
+    fn as_producer_mut(&mut self) -> Option<&mut dyn roles::producer::ProducerModule> {
+        None
+    }
+
+    fn as_storage(&self) -> Option<&dyn roles::storage::StorageModule> {
+        None
+    }
+
+    fn as_storage_mut(&mut self) -> Option<&mut dyn roles::storage::StorageModule> {
         None
     }
 }
