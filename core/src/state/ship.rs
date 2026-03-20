@@ -2,6 +2,8 @@ use crate::performance::Performance;
 use crate::state::environment::Environment;
 use crate::state::ship::module::ModuleContext;
 use crate::state::ship::systems::resources::ResourceReport;
+use module::kind::ModuleKind;
+use module::roles::{consumer, producer};
 
 pub mod module;
 mod systems;
@@ -32,7 +34,8 @@ impl Ship {
         ctx.performance.ship.start();
 
         for module in &mut self.modules {
-            module.tick(&ctx.module_context())
+            module.tick(&ctx.module_context());
+            module.check();
         }
 
         ctx.performance.ship_resources.start();
@@ -50,19 +53,26 @@ impl Ship {
         &mut self.modules
     }
 
-    pub fn consumers(&self) -> impl Iterator<Item = &dyn module::ConsumerModule> {
+    pub fn consumers(&self) -> impl Iterator<Item = &dyn consumer::ConsumerModule> {
         self.modules.iter().filter_map(|m| m.as_consumer())
     }
 
-    pub fn producers(&self) -> impl Iterator<Item = &dyn module::ProducerModule> {
+    pub fn producers(&self) -> impl Iterator<Item = &dyn producer::ProducerModule> {
         self.modules.iter().filter_map(|m| m.as_producer())
     }
 
-    pub fn consumers_mut(&mut self) -> impl Iterator<Item = &mut dyn module::ConsumerModule> {
+    pub fn consumers_mut(&mut self) -> impl Iterator<Item = &mut dyn consumer::ConsumerModule> {
         self.modules.iter_mut().filter_map(|m| m.as_consumer_mut())
     }
 
-    pub fn producers_mut(&mut self) -> impl Iterator<Item = &mut dyn module::ProducerModule> {
+    pub fn producers_mut(&mut self) -> impl Iterator<Item = &mut dyn producer::ProducerModule> {
         self.modules.iter_mut().filter_map(|m| m.as_producer_mut())
+    }
+}
+
+// Module helpers
+impl Ship {
+    pub fn spawn_module_by_kind(&mut self, kind: ModuleKind) {
+        self.modules.push(kind.spawn());
     }
 }

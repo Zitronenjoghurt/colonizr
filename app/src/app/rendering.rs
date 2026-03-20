@@ -59,6 +59,9 @@ impl Colonizr {
                     if ui.button("Module Editor").clicked() {
                         self.windows.toggle(WindowId::ModuleEditor);
                     }
+                    if ui.button("Environment Editor").clicked() {
+                        self.windows.toggle(WindowId::EnvironmentEditor);
+                    }
                     if ui.button("Performance").clicked() {
                         self.windows.toggle(WindowId::Performance);
                     }

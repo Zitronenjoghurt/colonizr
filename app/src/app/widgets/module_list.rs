@@ -19,7 +19,7 @@ impl Widget for ModuleList<'_> {
             .show(ui, |ui| {
                 ui.vertical(|ui| {
                     for (index, module) in self.modules.iter_mut().enumerate() {
-                        let header_title = format!("{} ({:?})", module.name(), module.kind());
+                        let header_title = format!("{} ({})", module.name(), module.kind());
 
                         egui::CollapsingHeader::new(header_title)
                             .id_salt(index)

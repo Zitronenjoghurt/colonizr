@@ -1,3 +1,4 @@
+mod environment_editor;
 mod module_editor;
 mod performance;
 mod settings;
@@ -20,6 +21,7 @@ use strum::IntoEnumIterator;
     strum_macros::EnumIter,
 )]
 pub enum WindowId {
+    EnvironmentEditor,
     ModuleEditor,
     Performance,
     Settings,
@@ -28,6 +30,7 @@ pub enum WindowId {
 impl WindowId {
     pub fn title(&self) -> &'static str {
         match self {
+            WindowId::EnvironmentEditor => "Environment Editor",
             WindowId::ModuleEditor => "Module Editor",
             WindowId::Performance => "Performance",
             WindowId::Settings => "Settings",
@@ -80,6 +83,7 @@ impl WindowViewer<'_> {
 
     fn ui(&mut self, ui: &mut egui::Ui, id: WindowId) {
         match id {
+            WindowId::EnvironmentEditor => environment_editor::show(self, ui),
             WindowId::ModuleEditor => module_editor::show(self, ui),
             WindowId::Performance => performance::show(self, ui),
             WindowId::Settings => settings::show(self, ui),

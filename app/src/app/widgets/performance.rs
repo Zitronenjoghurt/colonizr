@@ -1,5 +1,5 @@
-use colonizr_core::utils::performance_timer::PerformanceTimer;
 use colonizr_core::Game;
+use colonizr_core::utils::performance_timer::PerformanceTimer;
 use egui::Grid;
 
 pub struct PerformanceWidget<'a> {

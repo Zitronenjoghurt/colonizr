@@ -1,3 +1,4 @@
+pub mod environment_editor;
 pub mod generic_select;
 pub mod module_detail;
 pub mod module_editor;

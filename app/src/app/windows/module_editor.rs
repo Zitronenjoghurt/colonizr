@@ -1,6 +1,6 @@
 use crate::app::widgets::module_editor::ModuleEditor;
 use crate::app::windows::WindowViewer;
-use colonizr_core::state::ship::module::ModuleKind;
+use colonizr_core::state::ship::module::kind::ModuleKind;
 use egui::Widget;
 
 #[derive(Default, serde::Serialize, serde::Deserialize)]
@@ -14,7 +14,7 @@ pub fn show(viewer: &mut WindowViewer, ui: &mut egui::Ui) {
         .inner_margin(egui::Margin::symmetric(12, 8))
         .show(ui, |ui| {
             ModuleEditor::new(
-                viewer.game.state.ship.modules_mut(),
+                &mut viewer.game.state.ship,
                 &mut viewer.state.module_editor.selected_module,
                 &mut viewer.state.module_editor.selected_module_kind,
             )

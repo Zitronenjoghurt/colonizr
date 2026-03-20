@@ -1,14 +1,14 @@
-use crate::state::ship::module::{
-    ConsumerModule, ModuleContext, ModuleKind, ProducerModule, ShipModule,
-};
+use crate::state::ship::module::base::ModuleBase;
+use crate::state::ship::module::kind::ModuleKind;
+use crate::state::ship::module::roles::consumer::ConsumerModule;
+use crate::state::ship::module::roles::producer::ProducerModule;
+use crate::state::ship::module::{ModuleContext, ShipModule};
 use crate::types::resource::Resource;
+use std::any::Any;
 
 #[derive(Debug)]
 pub struct Battery {
-    name: String,
-    max_health: f32,
-    current_health: f32,
-    throttle: f32,
+    base: ModuleBase,
     max_capacity: f32,
     current_capacity: f32,
     efficiency: f32,
@@ -20,23 +20,86 @@ pub struct Battery {
     discharge_load: f32,
 }
 
+impl Default for Battery {
+    fn default() -> Self {
+        Self {
+            base: ModuleBase::new_default("New Battery"),
+            max_capacity: 100.0,
+            current_capacity: 0.0,
+            efficiency: 1.0,
+            recharge_rate: 0.05,
+            discharge_rate: 0.05,
+            recharge_load: 0.0,
+            discharge_load: 0.0,
+        }
+    }
+}
+
 impl Battery {
     pub fn max_capacity(&self) -> f32 {
         self.max_capacity * self.health()
     }
 
+    pub fn max_capacity_mut(&mut self) -> &mut f32 {
+        &mut self.max_capacity
+    }
+
     pub fn max_recharge(&self, delta: f32) -> f32 {
-        self.max_capacity() * self.recharge_rate * self.health() * delta * self.throttle
+        self.max_capacity() * self.recharge_rate * self.health() * delta * self.base.throttle
     }
 
     pub fn max_discharge(&self, delta: f32) -> f32 {
-        self.max_capacity() * self.discharge_rate * self.health() * delta * self.throttle
+        self.max_capacity() * self.discharge_rate * self.health() * delta * self.base.throttle
+    }
+
+    pub fn current_capacity(&self) -> f32 {
+        self.current_capacity
+    }
+
+    pub fn current_capacity_mut(&mut self) -> &mut f32 {
+        &mut self.current_capacity
+    }
+
+    pub fn efficiency(&self) -> f32 {
+        self.efficiency
+    }
+
+    pub fn efficiency_mut(&mut self) -> &mut f32 {
+        &mut self.efficiency
+    }
+
+    pub fn recharge_rate(&self) -> f32 {
+        self.recharge_rate
+    }
+
+    pub fn recharge_rate_mut(&mut self) -> &mut f32 {
+        &mut self.recharge_rate
+    }
+
+    pub fn recharge_load(&self) -> f32 {
+        self.recharge_load
+    }
+
+    pub fn discharge_rate(&self) -> f32 {
+        self.discharge_rate
+    }
+
+    pub fn discharge_rate_mut(&mut self) -> &mut f32 {
+        &mut self.discharge_rate
+    }
+
+    pub fn discharge_load(&self) -> f32 {
+        self.discharge_load
     }
 }
 
 impl ShipModule for Battery {
-    fn name(&self) -> &str {
-        &self.name
+    fn base(&self) -> &ModuleBase {
+        &self.base
+    }
+
+    fn base_mut(&mut self) -> &mut ModuleBase {
+        &mut self.base
     }
 
     fn kind(&self) -> ModuleKind {
@@ -48,24 +111,26 @@ impl ShipModule for Battery {
         self.discharge_load = 0.0;
     }
 
-    fn max_health(&self) -> f32 {
-        self.max_health
-    }
+    fn check_specific(&mut self) {
+        if self.current_capacity > self.max_capacity() {
+            self.current_capacity = self.max_capacity();
+        }
 
-    fn current_health(&self) -> f32 {
-        self.current_health
-    }
-
-    fn throttle(&self) -> f32 {
-        self.throttle
-    }
-
-    fn throttle_mut(&mut self) -> &mut f32 {
-        &mut self.throttle
+        if self.current_capacity < 0.0 {
+            self.current_capacity = 0.0;
+        }
     }
 
     fn load(&self) -> f32 {
         (self.discharge_load + self.recharge_load) / 2.0
+    }
+
+    fn as_any(&self) -> &dyn Any {
+        self
+    }
+
+    fn as_any_mut(&mut self) -> &mut dyn Any {
+        self
     }
 
     fn as_consumer(&self) -> Option<&dyn ConsumerModule> {
@@ -81,14 +146,6 @@ impl ShipModule for Battery {
     }
 
     fn as_producer_mut(&mut self) -> Option<&mut dyn ProducerModule> {
-        Some(self)
-    }
-
-    fn as_battery(&self) -> Option<&Battery> {
-        Some(self)
-    }
-
-    fn as_battery_mut(&mut self) -> Option<&mut Battery> {
         Some(self)
     }
 }
@@ -114,9 +171,6 @@ impl ConsumerModule for Battery {
     fn receive(&mut self, ctx: &ModuleContext, resource: Resource, amount: f32) {
         if resource == Resource::Energy {
             self.current_capacity += amount * self.efficiency;
-            if self.current_capacity > self.max_capacity() {
-                self.current_capacity = self.max_capacity();
-            }
             self.recharge_load = amount / self.max_recharge(ctx.delta);
         }
     }
@@ -143,9 +197,6 @@ impl ProducerModule for Battery {
     fn take(&mut self, ctx: &ModuleContext, resource: Resource, amount: f32) {
         if resource == Resource::Energy {
             self.current_capacity -= amount;
-            if self.current_capacity < 0.0 {
-                self.current_capacity = 0.0;
-            }
             self.discharge_load = amount / self.max_discharge(ctx.delta);
         }
     }

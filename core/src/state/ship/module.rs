@@ -1,53 +1,77 @@
 use crate::state::environment::Environment;
-use crate::types::resource::Resource;
-use std::fmt::{Debug, Display};
-use strum_macros::EnumIter;
+use kind::ModuleKind;
+use roles::consumer::ConsumerModule;
+use roles::producer::ProducerModule;
+use std::fmt::Debug;
 
-pub mod battery;
-pub mod solar_panel;
+mod base;
+pub mod kind;
+pub mod roles;
 
 pub struct ModuleContext<'a> {
     pub delta: f32,
     pub environment: &'a Environment,
 }
 
-#[derive(
-    Debug, Default, Clone, Copy, PartialEq, Eq, Hash, EnumIter, serde::Serialize, serde::Deserialize,
-)]
-pub enum ModuleKind {
-    #[default]
-    Battery,
-    SolarPanel,
-}
-
-impl Display for ModuleKind {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        match self {
-            ModuleKind::Battery => write!(f, "Battery"),
-            ModuleKind::SolarPanel => write!(f, "Solar Panel"),
-        }
-    }
-}
-
 pub trait ShipModule: Debug {
-    fn name(&self) -> &str;
+    fn base(&self) -> &base::ModuleBase;
+    fn base_mut(&mut self) -> &mut base::ModuleBase;
     fn kind(&self) -> ModuleKind;
 
     fn tick(&mut self, _ctx: &ModuleContext) {}
 
-    fn max_health(&self) -> f32;
+    fn check(&mut self) {
+        if self.current_health() > self.max_health() {
+            *self.current_health_mut() = self.max_health();
+        }
+        if self.current_health() < 0.0 {
+            *self.current_health_mut() = 0.0;
+        }
+        self.check_specific();
+    }
 
-    fn current_health(&self) -> f32;
+    /// Validate module-specific state
+    fn check_specific(&mut self) {}
+
+    fn name(&self) -> &str {
+        &self.base().name
+    }
+
+    fn name_mut(&mut self) -> &mut String {
+        &mut self.base_mut().name
+    }
+
+    fn max_health(&self) -> f32 {
+        self.base().max_health
+    }
+
+    fn max_health_mut(&mut self) -> &mut f32 {
+        &mut self.base_mut().max_health
+    }
+
+    fn current_health(&self) -> f32 {
+        self.base().current_health
+    }
+
+    fn current_health_mut(&mut self) -> &mut f32 {
+        &mut self.base_mut().current_health
+    }
 
     fn health(&self) -> f32 {
         self.current_health() / self.max_health()
     }
 
-    fn throttle(&self) -> f32;
+    fn throttle(&self) -> f32 {
+        self.base().throttle
+    }
 
-    fn throttle_mut(&mut self) -> &mut f32;
+    fn throttle_mut(&mut self) -> &mut f32 {
+        &mut self.base_mut().throttle
+    }
 
     fn load(&self) -> f32;
+    fn as_any(&self) -> &dyn std::any::Any;
+    fn as_any_mut(&mut self) -> &mut dyn std::any::Any;
 
     fn as_consumer(&self) -> Option<&dyn ConsumerModule> {
         None
@@ -64,40 +88,4 @@ pub trait ShipModule: Debug {
     fn as_producer_mut(&mut self) -> Option<&mut dyn ProducerModule> {
         None
     }
-
-    fn as_battery(&self) -> Option<&battery::Battery> {
-        None
-    }
-
-    fn as_battery_mut(&mut self) -> Option<&mut battery::Battery> {
-        None
-    }
-
-    fn as_solar_panel(&self) -> Option<&solar_panel::SolarPanel> {
-        None
-    }
-
-    fn as_solar_panel_mut(&mut self) -> Option<&mut solar_panel::SolarPanel> {
-        None
-    }
-}
-
-pub trait ConsumerModule {
-    fn consumption_priority(&self, _ctx: &ModuleContext) -> i32 {
-        0
-    }
-
-    fn requested(&self, ctx: &ModuleContext, resource: Resource) -> f32;
-
-    fn receive(&mut self, ctx: &ModuleContext, resource: Resource, amount: f32);
-}
-
-pub trait ProducerModule {
-    fn production_priority(&self, _ctx: &ModuleContext) -> i32 {
-        0
-    }
-
-    fn available(&self, ctx: &ModuleContext, resource: Resource) -> f32;
-
-    fn take(&mut self, ctx: &ModuleContext, resource: Resource, amount: f32);
 }

@@ -1,6 +1,6 @@
 use crate::app::tabs::Tab;
-use colonizr_core::utils::performance_timer::PerformanceTimer;
 use colonizr_core::Game;
+use colonizr_core::utils::performance_timer::PerformanceTimer;
 use eframe::{Frame, Storage};
 use egui::{Context, FontDefinitions};
 use egui_dock::DockState;
